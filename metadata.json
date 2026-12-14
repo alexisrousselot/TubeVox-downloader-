@@ -1,0 +1,6 @@
+{
+  "name": "TubeVox Downloader",
+  "description": "A powerful audio tool that allows you to download original audio from YouTube videos or generate AI-powered summaries using Google Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

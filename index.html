@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TubeVox Downloader</title>
+    <meta
+      name="description"
+      content="A powerful audio tool that allows you to download original audio from YouTube videos or generate AI-powered summaries using Google Gemini."
+    />
+    <meta property="og:title" content="TubeVox Downloader" />
+    <meta
+      property="og:description"
+      content="A powerful audio tool that allows you to download original audio from YouTube videos or generate AI-powered summaries using Google Gemini."
+    />
+    <script>
+      window.addEventListener(
+        'error',
+        function (event) {
+          if (event.filename && event.filename.startsWith('chrome-extension://')) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    </script>
+  </head>
+  <body class="bg-gray-950 text-white antialiased selection:bg-indigo-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
