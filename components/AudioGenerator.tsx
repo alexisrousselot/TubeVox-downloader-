@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Music2,
   Film,
+  Scissors,
   AlertCircle,
   CheckCircle2,
   Clock,
@@ -31,6 +32,7 @@ import {
   downloadVideoDirectly,
   DownloadedAudioResult,
 } from '../services/extractionService';
+import ClipStudio from './ClipStudio';
 
 interface AudioGeneratorProps {
   metadata: VideoMetadata;
@@ -93,7 +95,7 @@ function formatBytes(bytes: number): string {
 }
 
 const AudioGenerator: React.FC<AudioGeneratorProps> = ({ metadata }) => {
-  const [mode, setMode] = useState<AudioMode>(AudioMode.ORIGINAL);
+  const [mode, setMode] = useState<AudioMode>(AudioMode.CLIP_STUDIO);
   const [status, setStatus] = useState<LoadingState>(LoadingState.IDLE);
   const [error, setError] = useState<string | null>(null);
   const [thumbnailSrc, setThumbnailSrc] = useState(metadata.thumbnail);
@@ -907,11 +909,23 @@ const AudioGenerator: React.FC<AudioGeneratorProps> = ({ metadata }) => {
   return (
     <div className="bg-gray-900 rounded-2xl border border-gray-800 overflow-hidden shadow-2xl">
       {/* Tab Navigation */}
-      <div className="flex border-b border-gray-800">
+      <div className="flex border-b border-gray-800 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => handleModeSwitch(AudioMode.CLIP_STUDIO)}
+          className={`flex-1 py-4 px-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+            mode === AudioMode.CLIP_STUDIO
+              ? 'bg-gray-800/50 text-white border-b-2 border-indigo-500'
+              : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/30'
+          }`}
+        >
+          <Scissors className="w-4 h-4 shrink-0" />
+          <span>Studio Clip 9:16</span>
+        </button>
         <button
           type="button"
           onClick={() => handleModeSwitch(AudioMode.ORIGINAL)}
-          className={`flex-1 py-4 px-2 text-sm font-medium flex items-center justify-center gap-2 transition-colors ${
+          className={`flex-1 py-4 px-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
             mode === AudioMode.ORIGINAL
               ? 'bg-gray-800/50 text-white border-b-2 border-indigo-500'
               : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/30'
@@ -923,7 +937,7 @@ const AudioGenerator: React.FC<AudioGeneratorProps> = ({ metadata }) => {
         <button
           type="button"
           onClick={() => handleModeSwitch(AudioMode.VIDEO)}
-          className={`flex-1 py-4 px-2 text-sm font-medium flex items-center justify-center gap-2 transition-colors ${
+          className={`flex-1 py-4 px-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
             mode === AudioMode.VIDEO
               ? 'bg-gray-800/50 text-white border-b-2 border-indigo-500'
               : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/30'
@@ -935,7 +949,7 @@ const AudioGenerator: React.FC<AudioGeneratorProps> = ({ metadata }) => {
         <button
           type="button"
           onClick={() => handleModeSwitch(AudioMode.TRANSCRIPTION)}
-          className={`flex-1 py-4 px-2 text-sm font-medium flex items-center justify-center gap-2 transition-colors ${
+          className={`flex-1 py-4 px-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
             mode === AudioMode.TRANSCRIPTION
               ? 'bg-gray-800/50 text-white border-b-2 border-indigo-500'
               : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/30'
@@ -946,52 +960,58 @@ const AudioGenerator: React.FC<AudioGeneratorProps> = ({ metadata }) => {
         </button>
       </div>
 
-      <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Left Column: Configuration */}
-        <div>
-          {mode === AudioMode.VIDEO
-            ? renderVideoConfig()
-            : mode === AudioMode.TRANSCRIPTION
-              ? renderTranscriptionConfig()
-              : renderOriginalConfig()}
+      {mode === AudioMode.CLIP_STUDIO ? (
+        <div className="p-5 md:p-7">
+          <ClipStudio metadata={metadata} />
         </div>
+      ) : (
+        <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Left Column: Configuration */}
+          <div>
+            {mode === AudioMode.VIDEO
+              ? renderVideoConfig()
+              : mode === AudioMode.TRANSCRIPTION
+                ? renderTranscriptionConfig()
+                : renderOriginalConfig()}
+          </div>
 
-        {/* Right Column: Preview & Action */}
-        <div className="flex flex-col justify-between bg-gray-950/50 rounded-xl border border-gray-800/50 p-6">
-          <div className="flex items-start gap-4 mb-6">
-            <img
-              src={thumbnailSrc}
-              alt={metadata.title}
-              onError={() => {
-                if (metadata.fallbackThumbnail && thumbnailSrc !== metadata.fallbackThumbnail) {
-                  setThumbnailSrc(metadata.fallbackThumbnail);
-                }
-              }}
-              className="w-24 h-24 object-cover rounded-lg shadow-lg opacity-90 bg-gray-800 shrink-0"
-            />
-            <div className="min-w-0">
-              <h4 className="text-white font-medium line-clamp-2">{metadata.title}</h4>
-              <p className="text-xs text-gray-400 mt-1">
-                {metadata.author ? metadata.author : 'YouTube'}
-              </p>
-              {formattedDuration && (
-                <div className="mt-2 inline-flex items-center gap-1 text-xs text-gray-400 bg-gray-800/70 px-2 py-0.5 rounded">
-                  <Clock className="w-3 h-3" />
-                  <span>{formattedDuration}</span>
-                </div>
-              )}
+          {/* Right Column: Preview & Action */}
+          <div className="flex flex-col justify-between bg-gray-950/50 rounded-xl border border-gray-800/50 p-6">
+            <div className="flex items-start gap-4 mb-6">
+              <img
+                src={thumbnailSrc}
+                alt={metadata.title}
+                onError={() => {
+                  if (metadata.fallbackThumbnail && thumbnailSrc !== metadata.fallbackThumbnail) {
+                    setThumbnailSrc(metadata.fallbackThumbnail);
+                  }
+                }}
+                className="w-24 h-24 object-cover rounded-lg shadow-lg opacity-90 bg-gray-800 shrink-0"
+              />
+              <div className="min-w-0">
+                <h4 className="text-white font-medium line-clamp-2">{metadata.title}</h4>
+                <p className="text-xs text-gray-400 mt-1">
+                  {metadata.author ? metadata.author : 'YouTube'}
+                </p>
+                {formattedDuration && (
+                  <div className="mt-2 inline-flex items-center gap-1 text-xs text-gray-400 font-mono tabular-nums">
+                    <Clock className="w-3 h-3" />
+                    <span>{formattedDuration}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex-1">
+              {mode === AudioMode.VIDEO
+                ? renderVideoDownloadPanel()
+                : mode === AudioMode.TRANSCRIPTION
+                  ? renderTranscriptionPanel()
+                  : renderOriginalDownloadPanel()}
             </div>
           </div>
-
-          <div className="flex-1">
-            {mode === AudioMode.VIDEO
-              ? renderVideoDownloadPanel()
-              : mode === AudioMode.TRANSCRIPTION
-                ? renderTranscriptionPanel()
-                : renderOriginalDownloadPanel()}
-          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import UrlInput from './components/UrlInput';
 import AudioGenerator from './components/AudioGenerator';
 import { LoadingState, VideoMetadata } from './types';
 import { fetchVideoMetadata } from './services/extractionService';
-import { FileText, Download, AlertCircle, Film } from 'lucide-react';
+import { Scissors, Subtitles, Download, AlertCircle } from 'lucide-react';
 
 function App() {
   const [loadingState, setLoadingState] = useState<LoadingState>(LoadingState.IDLE);
@@ -30,19 +30,19 @@ function App() {
     <div className="min-h-screen bg-gray-950 text-gray-100 font-sans pb-20">
       <Header />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
-            Téléchargeur Audio &amp; Vidéo <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">YouTube</span>
+        <div className="text-center mb-10">
+          <h2 className="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight text-balance max-w-3xl mx-auto">
+            Transformez vos vidéos paysage en <span className="text-indigo-400">clips verticaux 9:16</span>
           </h2>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            Téléchargez l&apos;audio (MP3, M4A, WebM) ou la vidéo en MP4 jusqu&apos;en 1080p directement depuis l&apos;application, ou obtenez une transcription textuelle complète.
+          <p className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">
+            Collez une URL YouTube pour ouvrir le studio de découpage dynamique, ajouter des sous-titres synchronisés mot par mot ou télécharger l&apos;audio et la vidéo.
           </p>
         </div>
 
         {/* Input Section */}
-        <div className="mb-12">
+        <div className="mb-10">
           <UrlInput onAnalyze={handleAnalyze} loadingState={loadingState} />
           {analyzeError && (
             <div className="max-w-2xl mx-auto mt-3 flex items-center gap-2 text-red-400 text-sm bg-red-950/30 p-3 rounded-lg border border-red-900/50">
@@ -53,32 +53,32 @@ function App() {
         </div>
 
         {/* Dynamic Content Area */}
-        <div className="transition-all duration-500 ease-in-out">
+        <div className="transition-all duration-300 ease-in-out">
           {!videoMetadata && loadingState !== LoadingState.ANALYZING && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
               <FeatureCard
-                icon={<Download className="w-6 h-6 text-indigo-400" />}
-                title="Audio Direct"
-                description="Extrayez et convertissez la piste audio en MP3, M4A ou WebM directement dans l'application."
+                icon={<Scissors className="w-5 h-5 text-indigo-400" />}
+                title="Découpage dynamique 9:16"
+                description="Détectez automatiquement les meilleurs extraits (15s à 60s) et recadrez le format paysage en vertical avec suivi horizontal."
               />
               <FeatureCard
-                icon={<Film className="w-6 h-6 text-cyan-400" />}
-                title="Vidéo MP4 HD"
-                description="Téléchargez la vidéo complète avec le son en MP4 (360p, 480p, 720p HD ou 1080p Full HD)."
+                icon={<Subtitles className="w-5 h-5 text-cyan-400" />}
+                title="Sous-titres dynamiques"
+                description="Générez, éditez et incrustez des sous-titres animés mot par mot avec styles et couleurs personnalisables."
               />
               <FeatureCard
-                icon={<FileText className="w-6 h-6 text-purple-400" />}
-                title="Transcription Textuelle"
-                description="Transformez automatiquement les paroles en texte clair, copiable et exportable en .TXT."
+                icon={<Download className="w-5 h-5 text-emerald-400" />}
+                title="Export direct MP4 & Audio"
+                description="Exportez vos clips verticaux en 720p/1080p, ou récupérez l'audio (MP3/M4A/WebM), la vidéo complète et la transcription."
               />
             </div>
           )}
 
           {videoMetadata && (
             <div>
-              <div className="flex items-center gap-2 mb-4 px-2">
+              <div className="flex items-center gap-3 mb-4 px-1">
                 <div className="h-px bg-gray-800 flex-1" />
-                <span className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Espace Média</span>
+                <span className="text-xs text-gray-500 font-medium">Studio de montage &amp; extraction</span>
                 <div className="h-px bg-gray-800 flex-1" />
               </div>
               <AudioGenerator metadata={videoMetadata} />
